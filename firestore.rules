@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == "admin";
+    }
+    
+    function isStaff() {
+      return request.auth != null;
+    }
+
+    match /artifacts/{appId}/public/data/staff_members/{memberId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /artifacts/{appId}/public/data/template_files/{templateId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/template_categories/{catId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /artifacts/{appId}/public/data/email_tickets/{ticketId} {
+      allow read: if isStaff();
+      allow update: if isStaff();
+      allow create: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}
